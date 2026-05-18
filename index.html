@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Dashboard Puskesmas Mentikan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #eef2f7;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --primary: #0984e3;
+            --success: #26de81;
+            --warning: #fed330;
+            --danger: #eb3b5a;
+            --dark: #2d3436;
+            --gold: #d4af37;
+            --gold-light: #f7d774;
+        }
+
+       body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0eafc, #cfdef3);
+            height: 100vh;
+            color: var(--dark);
+            overflow: hidden; /* Mengunci scroll agar pas di layar TV */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        .headerBar {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .logo { width: 60px; height: auto; }
+        .header-title h1 { margin: 0; font-size: 20px; font-weight: 800; color: #2c3e50; }
+        .header-title p { margin: 0; font-size: 12px; color: #636e72; font-weight: 600; letter-spacing: 1px; }
+
+        /* DASHBOARD GRID */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 320px 1fr 340px; 
+            gap: 25px;
+            padding: 25px;
+            box-sizing: border-box;
+            align-items: stretch;
+        }
+
+        .col { display: flex; flex-direction: column; }
+
+        .section-label {
+            font-weight: 800; font-size: 13px; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 8px; color: #444;
+            text-transform: uppercase; min-height: 30px;
+        }
+
+        /* CARD WRAPPERS */
+        .main-card-wrapper {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* KOLOM 1: STATS (ANGKA KIRI, TEKS KANAN) */
+      .stats-grid-vertical { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; /* Jarak antar box tetap terjaga */
+            height: 100%;
+        }
+
+       .stat-item {
+            background: white;
+            border-radius: 15px;
+            border: 1px solid rgba(0,0,0,0.1);
+            display: flex; 
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            flex: 1;
+            max-height: 110px; /* Membatasi tinggi agar tidak melar di TV */
+            border-bottom: 5px solid var(--dark);
+        }
+
+        .stat-item .value-box {
+            flex: 0 0 85px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 800;
+            border-right: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .stat-item .label-box {
+            padding: 0 15px;
+            text-align: left;
+            flex-grow: 1;
+        }
+
+        .stat-item .label { 
+            font-size: 10px; 
+            font-weight: 700; 
+            color: #7f8c8d; 
+            text-transform: uppercase; 
+            line-height: 1.3;
+            display: block;
+        }
+
+        /* KOLOM 2: IKM CENTER */
+        .ikm-main-card {  
+            background: rgba(255,255,255,0.75);  
+            backdrop-filter: blur(12px);  
+            border-radius: 30px;  
+            padding: 30px;  
+            display: flex;  
+            flex-wrap: nowrap; 
+            gap: 30px;  
+            box-shadow: 0 20px 45px rgba(0,0,0,0.06);  
+            border: 1px solid rgba(255,255,255,0.6);
+            flex-grow: 1; 
+            align-items: center;
+        }
+        
+        .ikm-visual { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            height: 100%; 
+            min-width: 300px;
+            gap: 8px; /* Memberi jarak antar bar */
+            max-width: calc(100% - 310px); /* Mencegah bar menabrak box sertifikat */
+        }
+        
+        .ikm-row { width: 100%; margin-bottom: 5px; }
+        .ikm-info { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+        .ikm-bar-bg { background: rgba(0,0,0,0.06); height: 10px; border-radius: 10px; overflow: hidden; }
+        .ikm-bar-fill { height: 100%; width: 0%; border-radius: 10px; transition: width 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* PANEL SERTIFIKAT IKM */
+        .ikm-score-panel {  
+            flex: 0 0 320px; /* Ukuran diperlebar untuk menampung teks sertifikat */
+            padding: 40px 20px;  
+            border-radius: 25px;  
+            text-align: center;  
+            display: flex;  
+            flex-direction: column;  
+            justify-content: center;  
+            position: relative;
+            background: url("https://www.transparenttextures.com/patterns/diamond-upholstery.png"),
+                        linear-gradient(135deg, #fffdf2 0%, #fef9e7 100%);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);  
+            border: 5px solid var(--gold);
+        }
+
+        .ikm-score-panel::before {  
+            content: ""; position: absolute; inset: -5px; border-radius: 25px; padding: 5px;
+            background: linear-gradient(135deg, #d4af37, #f7d774, #c9a227, #fff6c9, #d4af37);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+        }
+
+        .ikm-score-panel::after {  
+            content: "🏅"; position: absolute; font-size: 50px;  
+            top: -30px; left: 50%; transform: translateX(-50%);
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+            z-index: 10;
+        }
+
+        .big-score {  
+            font-size: 70px; font-weight: 900;  
+            background: linear-gradient(to bottom, #1e3799, #0984e3);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            line-height: 1; margin: 10px 0;
+            filter: drop-shadow(0 2px 0px rgba(255,255,255,0.8));
+        }
+
+        .score-badge {  
+            background: linear-gradient(135deg, var(--gold), #f1c40f);  
+            color: #3d3000; padding: 8px 20px; border-radius: 50px;  
+            font-size: 14px; font-weight: 800; display: inline-block;
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+            text-transform: uppercase;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        /* KOLOM 3: QR */
+        .report-link-card {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1;
+        }
+        .lapor-img { max-width: 100%; border-radius: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+
+        .fs-btn {
+            position: fixed; bottom: 25px; right: 25px;
+            background: var(--dark); color: white; border: none;
+            padding: 12px 25px; border-radius: 50px; font-weight: 800;
+            cursor: pointer; opacity: 0.5; font-size: 11px; z-index: 100;
+        }
+
+        @media (max-width: 1300px) {
+            .dashboard-container { grid-template-columns: 1fr; }
+            .ikm-main-card { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<button class="fs-btn" onclick="toggleFullScreen()" id="fsBtn">🖥️ MODE LAYAR PENUH</button>
+
+<div class="headerBar">
+    <img class="logo" src="https://i.ibb.co.com/fz0zyNJ2/20230526-190941.png">
+    <div class="header-title">
+        <h1>LAYANAN PENGADUAN, KRITIK & SARAN</h1>
+        <p>UPT PUSKESMAS MENTIKAN</p>
+    </div>
+</div>
+
+<div class="dashboard-container">
+    
+    <div class="col">
+        <div class="section-label">📋 Ringkasan Laporan</div>
+        <div class="main-card-wrapper">
+            <div class="stats-grid-vertical">
+                <div class="stat-item" style="border-bottom-color: var(--dark)">
+                    <div class="value-box" id="totalAduan">0</div>
+                    <div class="label-box"><span class="label">Total Laporan<br>Masuk</span></div>
+                </div>
+                <div class="stat-item" style="border-bottom-color: var(--success)">
+                    <div class="value-box" style="color:var(--success)" id="countSudah">0</div>
+                    <div class="label-box"><span class="label">Laporan Sudah<br>Ditindaklanjuti</span></div>
+                </div>
+                <div class="stat-item" style="border-bottom-color: var(--warning)">
+                    <div class="value-box" style="color:var(--warning)" id="countBelum">0</div>
+                    <div class="label-box"><span class="label">Laporan Dalam<br>Proses</span></div>
+                </div>
+                <div class="stat-item" style="border-bottom-color: var(--danger)">
+                    <div class="value-box" style="color:var(--danger)" id="countBukan">0</div>
+                    <div class="label-box"><span class="label">Bukan Ranah<br>Puskesmas</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="section-label">🧾 Indeks Kepuasan Masyarakat Th. 2026</div>
+        <div class="ikm-main-card">
+            <div class="ikm-visual" id="ikmListContainer"></div>
+            
+            <div class="ikm-score-panel">
+                <div style="font-size:22px; font-weight:900; letter-spacing:4px; text-align:center; color:#d4af37; margin-bottom:8px; text-shadow:0 2px 6px rgba(0,0,0,0.15);">
+                    SERTIFIKAT
+                </div>
+                <span style="font-size:12px; font-weight:700; color:#95a5a6; text-transform:uppercase;">
+                    Skor Akhir IKM
+                </span>
+                <span class="big-score" id="skorIKM">0.00</span>
+                <div>
+                    <span class="score-badge" id="katIKM">-</span>
+                </div>
+                
+                <div style="margin-top:25px">
+                    <div style="font-size:26px; font-weight:900; letter-spacing:2px; text-align:center; color:#1f3c88;">
+                        TERIMAKASIH
+                    </div>
+                    <div style="font-size:12px; color:#7f8c8d; text-align:center; margin-top:6px; line-height:1.5;">
+                        atas partisipasinya kepada seluruh responden<br>dalam pelaksanaan survey
+                    </div>
+                    <div style="margin-top:12px; font-size:13px; font-weight:700; text-align:center; letter-spacing:1px; color:#555;">
+                        INDEKS KEPUASAN MASYARAKAT TAHUN 2025
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="section-label">❓Tidak Puas ? Laporkan</div>
+        <div class="main-card-wrapper">
+            <div class="report-link-card">
+                <img src="https://i.ibb.co.com/gbTvs3cx/Whats-App-Image-2026-03-07-at-10-03-56.jpg" class="lapor-img" alt="Lapor Disini">
+                <p style="font-size: 11px; margin-top: 15px; color: #666; font-weight: 700; text-align: center;">Scan QR Code diatas untuk Lapor</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzWSUVPg77vvfImqjdcBGTJKJ3Iz0enXCb1gJoNtk0yUKlQ8VFUnJrRlSUa_KlRy3r1Lg/exec";
+
+const ikmLabels = [
+    "Tempat pelayanan bersih, rapi dan nyaman", "Penanganan Pengaduan", "Perilaku Petugas",
+    "Tingkat Kemampuan Petugas", "Hasil pelayanan sesuai", "Biaya atau Tarif Pelayanan",
+    "Kecepatan Waktu Pelayanan", "Kemudahan Prosedur", "Kejelasan Syarat Administrasi"
+];
+
+const colorPalette = ["#e84393", "#6c5ce7", "#00cec9", "#0984e3", "#fdcb6e", "#e17055", "#d63031", "#2ecc71", "#34495e"];
+
+function initIKMRows() {
+    const container = document.getElementById("ikmListContainer");
+    ikmLabels.forEach((label, i) => {
+        container.innerHTML += `
+            <div class="ikm-row">
+                <div class="ikm-info"><span>${label}</span><span id="val_${i}">0%</span></div>
+                <div class="ikm-bar-bg"><div class="ikm-bar-fill" id="bar_${i}" style="background: ${colorPalette[i]}"></div></div>
+            </div>`;
+    });
+}
+
+function loadDashboard(){
+    fetch(WEBAPP_URL + "?action=dashboard")
+    .then(response => response.json())
+    .then(function (stats) {
+        document.getElementById("totalAduan").innerText = stats.total;
+        document.getElementById("countSudah").innerText = stats.sudah;
+        document.getElementById("countBelum").innerText = stats.belum;
+        document.getElementById("countBukan").innerText = stats.bukan;
+        document.getElementById("skorIKM").innerText = stats.ikmTotal;
+        document.getElementById("katIKM").innerText = stats.ikmKategori;
+
+        stats.ikmDetails.forEach((data, index) => {
+            let valEl = document.getElementById("val_" + index);
+            let barEl = document.getElementById("bar_" + index);
+            if (valEl) valEl.innerText = data.score + "%";
+            if (barEl) barEl.style.width = data.score + "%";
+        });
+    })
+    .catch(err => console.error("Error fetching data:", err));
+}
+
+function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+        document.getElementById('fsBtn').innerText = "❌ EXIT";
+    } else {
+        document.exitFullscreen();
+        document.getElementById('fsBtn').innerText = "🖥️ MODE TV";
+    }
+}
+
+window.onload = function () {
+    initIKMRows();
+    loadDashboard();
+    setInterval(loadDashboard, 15000);
+};
+</script>
+
+</body>
+</html>
